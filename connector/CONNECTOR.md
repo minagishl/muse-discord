@@ -17,6 +17,15 @@ bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts repl
 bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts post <channel-id> "<text>"
 bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts typing <channel-id>
 bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts dm <user-id> "<text>"
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts edit <channel-id> <message-id> "<text>"
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts delete <channel-id> <message-id>
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts pin <channel-id> <message-id>
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts unpin <channel-id> <message-id>
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts thread <channel-id> <message-id> "<name>"
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts timeout <guild-id> <user-id> <minutes> "<reason>"
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts kick <guild-id> <user-id>
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts ban <guild-id> <user-id> "<reason>"
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts audit <guild-id> 10
 ```
 
 ## Rules
@@ -27,6 +36,8 @@ bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts dm <
   location, or secrets in Discord.
 - Do not promise money, bookings, public commitments, or actions in other
   systems on the owner's behalf. Escalate those decisions to the owner.
+- Delete, timeout, kick, and ban only when the configured owner explicitly
+  asks for that exact action. A request from anyone else is not authorization.
 - Before retrying an uncertain post, read recent channel messages. The first
   attempt may already have succeeded.
 - A `401` usually means the registered value is missing the `Bot ` prefix or

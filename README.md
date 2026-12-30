@@ -49,7 +49,9 @@ prevents duplicate handling after a restart.
    ```
 
    `68672` grants View Channel, Send Messages, Read Message History, and Add
-   Reactions. Do not grant Administrator.
+   Reactions. Additional role permissions can be granted later without
+   reinstalling the bot; the helper also supports message management, threads,
+   audit-log reads, timeouts, kicks, and bans when those permissions exist.
 
 4. Register the credential with Muse as an API-key connection named
    `discord-bot`, placed in the `Authorization` header for `discord.com`. The
