@@ -1,0 +1,14 @@
+{
+  "bot_user_id": "000000000000000000",
+  "enable_direct_messages": true,
+  "excluded_channel_ids": [],
+  "guild_ids": [
+    "000000000000000000"
+  ],
+  "max_pages_per_channel": 10,
+  "owner_user_ids": [],
+  "trigger_channel_ids": [],
+  "trigger_words": [
+    "Muse"
+  ]
+}
