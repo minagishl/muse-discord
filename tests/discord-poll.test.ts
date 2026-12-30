@@ -154,4 +154,22 @@ describe('client', () => {
     await client.post('400000000000000001', 'hello @everyone')
     expect(body.allowed_mentions).toEqual({ parse: [] })
   })
+
+  test('builds moderation requests without deleting message history', async () => {
+    const requests: Request[] = []
+    const client = new DiscordClient({
+      transport: async (request) => {
+        requests.push(request)
+        return { status: 204, data: {} }
+      },
+    })
+    await client.pinMessage('400000000000000001', '600000000000000001')
+    await client.banMember('200000000000000001', '500000000000000001', 'spam')
+    expect(requests[0].method).toBe('PUT')
+    expect(new URL(requests[0].url).pathname).toContain('/pins/')
+    expect(await requests[1].json()).toEqual({
+      delete_message_seconds: 0,
+      reason: 'spam',
+    })
+  })
 })
