@@ -243,6 +243,164 @@ export class DiscordClient {
     })
   }
 
+  postTts(channelId: string, content: string): Promise<any> {
+    return this.request(
+      'POST',
+      `/channels/${requireSnowflake(channelId, 'channel id')}/messages`,
+      {
+        content: requireContent(content),
+        tts: true,
+        allowed_mentions: { parse: [] },
+      },
+    )
+  }
+
+  createChannel(
+    guildId: string,
+    name: string,
+    type = 0,
+    parentId?: string,
+    topic?: string,
+  ): Promise<any> {
+    const guild = requireSnowflake(guildId, 'guild id')
+    if (!name.trim() || name.length > 100) {
+      throw new Error('channel name must be between 1 and 100 characters')
+    }
+    return this.request('POST', `/guilds/${guild}/channels`, {
+      name: name.trim(),
+      type,
+      ...(parentId ? { parent_id: requireSnowflake(parentId, 'parent id') } : {}),
+      ...(topic ? { topic } : {}),
+    })
+  }
+
+  editChannel(
+    channelId: string,
+    changes: { name?: string; topic?: string; parentId?: string; position?: number },
+  ): Promise<any> {
+    const channel = requireSnowflake(channelId, 'channel id')
+    return this.request('PATCH', `/channels/${channel}`, {
+      ...(changes.name ? { name: changes.name } : {}),
+      ...(changes.topic !== undefined ? { topic: changes.topic } : {}),
+      ...(changes.parentId
+        ? { parent_id: requireSnowflake(changes.parentId, 'parent id') }
+        : {}),
+      ...(changes.position !== undefined ? { position: changes.position } : {}),
+    })
+  }
+
+  deleteChannel(channelId: string): Promise<any> {
+    return this.request(
+      'DELETE',
+      `/channels/${requireSnowflake(channelId, 'channel id')}`,
+    )
+  }
+
+  editGuild(
+    guildId: string,
+    changes: { name?: string; description?: string },
+  ): Promise<any> {
+    const guild = requireSnowflake(guildId, 'guild id')
+    return this.request('PATCH', `/guilds/${guild}`, {
+      ...(changes.name ? { name: changes.name } : {}),
+      ...(changes.description !== undefined
+        ? { description: changes.description }
+        : {}),
+    })
+  }
+
+  setNickname(guildId: string, userId: string, nickname: string): Promise<any> {
+    const guild = requireSnowflake(guildId, 'guild id')
+    const user = requireSnowflake(userId, 'user id')
+    if (nickname.length > 32) {
+      throw new Error('nickname must be at most 32 characters')
+    }
+    return this.request('PATCH', `/guilds/${guild}/members/${user}`, {
+      nick: nickname || null,
+    })
+  }
+
+  roles(guildId: string): Promise<any> {
+    return this.request(
+      'GET',
+      `/guilds/${requireSnowflake(guildId, 'guild id')}/roles`,
+    )
+  }
+
+  createRole(guildId: string, name: string, permissions = '0'): Promise<any> {
+    const guild = requireSnowflake(guildId, 'guild id')
+    if (!name.trim() || name.length > 100) {
+      throw new Error('role name must be between 1 and 100 characters')
+    }
+    if (!/^[0-9]+$/.test(permissions)) {
+      throw new Error('role permissions must be a decimal integer string')
+    }
+    return this.request('POST', `/guilds/${guild}/roles`, {
+      name: name.trim(),
+      permissions,
+      mentionable: false,
+    })
+  }
+
+  editRole(
+    guildId: string,
+    roleId: string,
+    changes: { name?: string; permissions?: string; mentionable?: boolean },
+  ): Promise<any> {
+    const guild = requireSnowflake(guildId, 'guild id')
+    const role = requireSnowflake(roleId, 'role id')
+    if (changes.permissions && !/^[0-9]+$/.test(changes.permissions)) {
+      throw new Error('role permissions must be a decimal integer string')
+    }
+    return this.request('PATCH', `/guilds/${guild}/roles/${role}`, {
+      ...(changes.name ? { name: changes.name } : {}),
+      ...(changes.permissions ? { permissions: changes.permissions } : {}),
+      ...(changes.mentionable !== undefined
+        ? { mentionable: changes.mentionable }
+        : {}),
+    })
+  }
+
+  deleteRole(guildId: string, roleId: string): Promise<any> {
+    const guild = requireSnowflake(guildId, 'guild id')
+    const role = requireSnowflake(roleId, 'role id')
+    return this.request('DELETE', `/guilds/${guild}/roles/${role}`)
+  }
+
+  addMemberRole(guildId: string, userId: string, roleId: string): Promise<any> {
+    const guild = requireSnowflake(guildId, 'guild id')
+    const user = requireSnowflake(userId, 'user id')
+    const role = requireSnowflake(roleId, 'role id')
+    return this.request('PUT', `/guilds/${guild}/members/${user}/roles/${role}`)
+  }
+
+  removeMemberRole(guildId: string, userId: string, roleId: string): Promise<any> {
+    const guild = requireSnowflake(guildId, 'guild id')
+    const user = requireSnowflake(userId, 'user id')
+    const role = requireSnowflake(roleId, 'role id')
+    return this.request('DELETE', `/guilds/${guild}/members/${user}/roles/${role}`)
+  }
+
+  setVoiceState(
+    guildId: string,
+    userId: string,
+    changes: { mute?: boolean; deaf?: boolean; channelId?: string | null },
+  ): Promise<any> {
+    const guild = requireSnowflake(guildId, 'guild id')
+    const user = requireSnowflake(userId, 'user id')
+    return this.request('PATCH', `/guilds/${guild}/members/${user}`, {
+      ...(changes.mute !== undefined ? { mute: changes.mute } : {}),
+      ...(changes.deaf !== undefined ? { deaf: changes.deaf } : {}),
+      ...(changes.channelId !== undefined
+        ? {
+            channel_id: changes.channelId
+              ? requireSnowflake(changes.channelId, 'channel id')
+              : null,
+          }
+        : {}),
+    })
+  }
+
   async openDm(recipientId: string): Promise<any> {
     const recipient = requireSnowflake(recipientId, 'user id')
     const channel = await this.request('POST', '/users/@me/channels', {
@@ -353,6 +511,72 @@ async function main(args: string[]): Promise<number> {
       break
     case 'audit':
       result = await client.auditLog(rest[0], rest[1] ? Number(rest[1]) : 10)
+      break
+    case 'post-tts':
+      result = await client.postTts(rest[0], rest[1])
+      break
+    case 'create-channel':
+      result = await client.createChannel(
+        rest[0],
+        rest[1],
+        rest[2] ? Number(rest[2]) : 0,
+        rest[3],
+        rest[4],
+      )
+      break
+    case 'rename-channel':
+      result = await client.editChannel(rest[0], { name: rest[1] })
+      break
+    case 'channel-topic':
+      result = await client.editChannel(rest[0], { topic: rest[1] ?? '' })
+      break
+    case 'delete-channel':
+      result = await client.deleteChannel(rest[0])
+      break
+    case 'rename-guild':
+      result = await client.editGuild(rest[0], { name: rest[1] })
+      break
+    case 'guild-description':
+      result = await client.editGuild(rest[0], { description: rest[1] ?? '' })
+      break
+    case 'nickname':
+      result = await client.setNickname(rest[0], rest[1], rest[2] ?? '')
+      break
+    case 'roles':
+      result = await client.roles(rest[0])
+      break
+    case 'create-role':
+      result = await client.createRole(rest[0], rest[1], rest[2] ?? '0')
+      break
+    case 'rename-role':
+      result = await client.editRole(rest[0], rest[1], { name: rest[2] })
+      break
+    case 'role-permissions':
+      result = await client.editRole(rest[0], rest[1], { permissions: rest[2] })
+      break
+    case 'delete-role':
+      result = await client.deleteRole(rest[0], rest[1])
+      break
+    case 'add-role':
+      result = await client.addMemberRole(rest[0], rest[1], rest[2])
+      break
+    case 'remove-role':
+      result = await client.removeMemberRole(rest[0], rest[1], rest[2])
+      break
+    case 'voice-mute':
+      result = await client.setVoiceState(rest[0], rest[1], {
+        mute: rest[2] === 'true',
+      })
+      break
+    case 'voice-deafen':
+      result = await client.setVoiceState(rest[0], rest[1], {
+        deaf: rest[2] === 'true',
+      })
+      break
+    case 'voice-move':
+      result = await client.setVoiceState(rest[0], rest[1], {
+        channelId: rest[2] === 'null' ? null : rest[2],
+      })
       break
     default:
       console.error(`unknown command: ${command}`)
