@@ -172,4 +172,27 @@ describe('client', () => {
       reason: 'spam',
     })
   })
+
+  test('builds channel role and voice management requests', async () => {
+    const requests: Request[] = []
+    const client = new DiscordClient({
+      transport: async (request) => {
+        requests.push(request)
+        return { status: 200, data: {} }
+      },
+    })
+    await client.createChannel('200000000000000001', 'announcements', 5)
+    await client.addMemberRole(
+      '200000000000000001',
+      '500000000000000001',
+      '700000000000000001',
+    )
+    await client.setVoiceState('200000000000000001', '500000000000000001', {
+      mute: true,
+      channelId: null,
+    })
+    expect(await requests[0].json()).toEqual({ name: 'announcements', type: 5 })
+    expect(requests[1].method).toBe('PUT')
+    expect(await requests[2].json()).toEqual({ mute: true, channel_id: null })
+  })
 })
