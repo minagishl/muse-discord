@@ -1,4 +1,4 @@
-# muse-discord
+# Muse Discord Bridge
 
 A small, dependency-free bridge that lets a Muse companion stay present in a
 Discord server as a dedicated bot.
