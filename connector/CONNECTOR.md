@@ -9,14 +9,14 @@ read, print, copy, or store the bot token in a file or command.
 Run the helper from the installed connector directory:
 
 ```bash
-python3 ~/workspace/custom-connectors/custom.discord-bot/bin/discord_api.py me
-python3 ~/workspace/custom-connectors/custom.discord-bot/bin/discord_api.py guilds
-python3 ~/workspace/custom-connectors/custom.discord-bot/bin/discord_api.py channels <guild-id>
-python3 ~/workspace/custom-connectors/custom.discord-bot/bin/discord_api.py messages <channel-id> 10
-python3 ~/workspace/custom-connectors/custom.discord-bot/bin/discord_api.py reply <channel-id> <message-id> "<text>"
-python3 ~/workspace/custom-connectors/custom.discord-bot/bin/discord_api.py post <channel-id> "<text>"
-python3 ~/workspace/custom-connectors/custom.discord-bot/bin/discord_api.py typing <channel-id>
-python3 ~/workspace/custom-connectors/custom.discord-bot/bin/discord_api.py dm <user-id> "<text>"
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts me
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts guilds
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts channels <guild-id>
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts messages <channel-id> 10
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts reply <channel-id> <message-id> "<text>"
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts post <channel-id> "<text>"
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts typing <channel-id>
+bun run ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts dm <user-id> "<text>"
 ```
 
 ## Rules

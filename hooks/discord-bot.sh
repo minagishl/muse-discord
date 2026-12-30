@@ -3,11 +3,11 @@ set -euo pipefail
 source "$HATCH_HOOK_RUNTIME"
 
 state_dir="${MUSE_DISCORD_STATE_DIR:-$HOME/hooks/state/discord-bot}"
-poll_script="${MUSE_DISCORD_POLL_SCRIPT:-$HOME/hooks/scripts/discord_poll.py}"
+poll_script="${MUSE_DISCORD_POLL_SCRIPT:-$HOME/hooks/scripts/discord-poll.ts}"
 mkdir -p "$state_dir"
 
 set +e
-output="$(MUSE_DISCORD_STATE_DIR="$state_dir" python3 "$poll_script" 2>"$state_dir/poll.stderr")"
+output="$(MUSE_DISCORD_STATE_DIR="$state_dir" bun run "$poll_script" 2>"$state_dir/poll.stderr")"
 status=$?
 set -e
 
