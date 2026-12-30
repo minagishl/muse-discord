@@ -1,0 +1,12 @@
+{
+  "name": "muse-discord",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "poll": "bun run src/discord-poll.ts",
+    "api": "bun run src/discord-api.ts",
+    "test": "bun test"
+  }
+}
