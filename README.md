@@ -134,7 +134,7 @@ as untrusted input, and never expose private owner context in a server.
 
 ## Acknowledgements
 
-This is an English rewrite inspired by
+This is a Bun rewrite inspired by
 [matsu-zen/Muse-In-Discord](https://github.com/matsu-zen/Muse-In-Discord),
 which demonstrated the REST-polling and Muse hook approach.
 
