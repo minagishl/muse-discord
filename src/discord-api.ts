@@ -164,6 +164,85 @@ export class DiscordClient {
     )
   }
 
+  editMessage(channelId: string, messageId: string, content: string): Promise<any> {
+    const channel = requireSnowflake(channelId, 'channel id')
+    const message = requireSnowflake(messageId, 'message id')
+    return this.request('PATCH', `/channels/${channel}/messages/${message}`, {
+      content: requireContent(content),
+      allowed_mentions: { parse: [] },
+    })
+  }
+
+  deleteMessage(channelId: string, messageId: string): Promise<any> {
+    const channel = requireSnowflake(channelId, 'channel id')
+    const message = requireSnowflake(messageId, 'message id')
+    return this.request('DELETE', `/channels/${channel}/messages/${message}`)
+  }
+
+  pinMessage(channelId: string, messageId: string): Promise<any> {
+    const channel = requireSnowflake(channelId, 'channel id')
+    const message = requireSnowflake(messageId, 'message id')
+    return this.request('PUT', `/channels/${channel}/pins/${message}`)
+  }
+
+  unpinMessage(channelId: string, messageId: string): Promise<any> {
+    const channel = requireSnowflake(channelId, 'channel id')
+    const message = requireSnowflake(messageId, 'message id')
+    return this.request('DELETE', `/channels/${channel}/pins/${message}`)
+  }
+
+  createThread(channelId: string, messageId: string, name: string): Promise<any> {
+    const channel = requireSnowflake(channelId, 'channel id')
+    const message = requireSnowflake(messageId, 'message id')
+    if (!name.trim() || name.length > 100) {
+      throw new Error('thread name must be between 1 and 100 characters')
+    }
+    return this.request('POST', `/channels/${channel}/messages/${message}/threads`, {
+      name: name.trim(),
+      auto_archive_duration: 1440,
+    })
+  }
+
+  timeoutMember(
+    guildId: string,
+    userId: string,
+    minutes: number,
+    reason?: string,
+  ): Promise<any> {
+    const guild = requireSnowflake(guildId, 'guild id')
+    const user = requireSnowflake(userId, 'user id')
+    if (!Number.isFinite(minutes) || minutes < 0 || minutes > 40320) {
+      throw new Error('timeout minutes must be between 0 and 40320')
+    }
+    return this.request('PATCH', `/guilds/${guild}/members/${user}`, {
+      communication_disabled_until:
+        minutes === 0 ? null : new Date(Date.now() + minutes * 60_000).toISOString(),
+      ...(reason ? { reason } : {}),
+    })
+  }
+
+  kickMember(guildId: string, userId: string): Promise<any> {
+    const guild = requireSnowflake(guildId, 'guild id')
+    const user = requireSnowflake(userId, 'user id')
+    return this.request('DELETE', `/guilds/${guild}/members/${user}`)
+  }
+
+  banMember(guildId: string, userId: string, reason?: string): Promise<any> {
+    const guild = requireSnowflake(guildId, 'guild id')
+    const user = requireSnowflake(userId, 'user id')
+    return this.request('PUT', `/guilds/${guild}/bans/${user}`, {
+      delete_message_seconds: 0,
+      ...(reason ? { reason } : {}),
+    })
+  }
+
+  auditLog(guildId: string, limit = 10): Promise<any> {
+    const guild = requireSnowflake(guildId, 'guild id')
+    return this.request('GET', `/guilds/${guild}/audit-logs`, undefined, {
+      limit: Math.max(1, Math.min(limit, 100)),
+    })
+  }
+
   async openDm(recipientId: string): Promise<any> {
     const recipient = requireSnowflake(recipientId, 'user id')
     const channel = await this.request('POST', '/users/@me/channels', {
@@ -247,6 +326,33 @@ async function main(args: string[]): Promise<number> {
       break
     case 'dm':
       result = await client.sendDm(rest[0], rest[1])
+      break
+    case 'edit':
+      result = await client.editMessage(rest[0], rest[1], rest[2])
+      break
+    case 'delete':
+      result = await client.deleteMessage(rest[0], rest[1])
+      break
+    case 'pin':
+      result = await client.pinMessage(rest[0], rest[1])
+      break
+    case 'unpin':
+      result = await client.unpinMessage(rest[0], rest[1])
+      break
+    case 'thread':
+      result = await client.createThread(rest[0], rest[1], rest[2])
+      break
+    case 'timeout':
+      result = await client.timeoutMember(rest[0], rest[1], Number(rest[2]), rest[3])
+      break
+    case 'kick':
+      result = await client.kickMember(rest[0], rest[1])
+      break
+    case 'ban':
+      result = await client.banMember(rest[0], rest[1], rest[2])
+      break
+    case 'audit':
+      result = await client.auditLog(rest[0], rest[1] ? Number(rest[1]) : 10)
       break
     default:
       console.error(`unknown command: ${command}`)
