@@ -24,7 +24,7 @@ prevents duplicate handling after a restart.
 
 ## Design choices
 
-- Python standard library only.
+- Bun and TypeScript, with no runtime dependencies.
 - The bot token never enters this repository, a script, an environment
   variable, or a log. Muse stores `Bot <token>` in its secure connection and
   substitutes a surrogate only on requests to `discord.com`.
@@ -62,8 +62,11 @@ Copy the runtime files into Muse's connector and hook locations:
 ```text
 connector/connector.yaml  -> ~/workspace/custom-connectors/custom.discord-bot/connector.yaml
 connector/CONNECTOR.md    -> ~/workspace/custom-connectors/custom.discord-bot/CONNECTOR.md
-src/discord_api.py        -> ~/workspace/custom-connectors/custom.discord-bot/bin/discord_api.py
-src/discord_poll.py       -> ~/hooks/scripts/discord_poll.py
+src/credentials.ts        -> ~/workspace/custom-connectors/custom.discord-bot/bin/credentials.ts
+src/discord-api.ts        -> ~/workspace/custom-connectors/custom.discord-bot/bin/discord-api.ts
+src/discord-poll.ts       -> ~/hooks/scripts/discord-poll.ts
+src/discord-api.ts        -> ~/hooks/scripts/discord-api.ts
+src/credentials.ts        -> ~/hooks/scripts/credentials.ts
 hooks/discord-bot.sh      -> ~/hooks/scripts/discord-bot.sh
 examples/persona.md       -> ~/workspace/discord-bot/persona.md
 config.example.json       -> ~/hooks/state/discord-bot/config.json
@@ -76,7 +79,7 @@ installed config, not in this repository.
 Initialize cursors before enabling the hook so old messages are not answered:
 
 ```bash
-python3 ~/hooks/scripts/discord_poll.py --init
+bun run ~/hooks/scripts/discord-poll.ts --init
 ```
 
 Create a Muse hook with a 30-second poll interval, a 120-second script
@@ -115,8 +118,8 @@ before a channel is registered will not be discovered by polling alone.
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v
-python3 -m py_compile src/discord_api.py src/discord_poll.py
+bun test
+bun build src/discord-poll.ts --target=bun --outdir=/tmp/muse-discord-build
 ```
 
 ## Security
