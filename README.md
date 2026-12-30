@@ -52,6 +52,8 @@ prevents duplicate handling after a restart.
    Reactions. Additional role permissions can be granted later without
    reinstalling the bot; the helper also supports message management, threads,
    audit-log reads, timeouts, kicks, and bans when those permissions exist.
+   Channel, guild, role, nickname, TTS, and voice-state commands are also
+   included so they work as soon as the matching permissions are granted.
 
 4. Register the credential with Muse as an API-key connection named
    `discord-bot`, placed in the `Authorization` header for `discord.com`. The
